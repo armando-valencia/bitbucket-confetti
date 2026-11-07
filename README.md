@@ -2,7 +2,8 @@
 
 ## what does it do
 
-- throws confetti at your screen when you merge a PR
+- throws confetti at your screen when you merge a PR on Bitbucket
+- throws confetti at your screen when you create a ticket in Jira Cloud (`*.atlassian.net`)
 - 4 levels of confetti chaos to choose from
 
 ## installation
@@ -16,12 +17,22 @@
 
 ## how to use it
 
+### bitbucket
+
 1. open a PR on Bitbucket
 2. merge it
 3. confetti happens
 4. feel good about yourself
 
-### settings
+### jira
+
+1. create a ticket in Jira Cloud
+2. confetti happens when the "you've created" notification pops up
+3. feel productive
+
+self-hosted Jira Server / Data Center isn't supported.
+
+## settings
 
 click the extension icon to mess with stuff:
 
