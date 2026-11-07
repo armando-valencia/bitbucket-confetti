@@ -42,17 +42,15 @@
   }
 
   function collectFlags(node) {
-    const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
-    if (!element) {
-      return;
-    }
-
-    const enclosingFlag = element.closest(FLAG_SELECTOR);
+    const isElement = node.nodeType === Node.ELEMENT_NODE;
+    const enclosingFlag = (isElement ? node : node.parentElement)?.closest(FLAG_SELECTOR);
     if (enclosingFlag) {
       pendingFlags.add(enclosingFlag);
     }
 
-    element.querySelectorAll(FLAG_SELECTOR).forEach((flag) => pendingFlags.add(flag));
+    if (isElement) {
+      node.querySelectorAll(FLAG_SELECTOR).forEach((flag) => pendingFlags.add(flag));
+    }
   }
 
   function handleMutations(mutations) {
@@ -62,7 +60,7 @@
 
     if (pendingFlags.size > 0 && !isScanScheduled) {
       isScanScheduled = true;
-      requestAnimationFrame(scanPendingFlags);
+      setTimeout(scanPendingFlags, 0);
     }
   }
 

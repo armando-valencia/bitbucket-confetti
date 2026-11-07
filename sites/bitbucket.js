@@ -7,20 +7,17 @@
   const PR_KEY_PATTERN = /^\/[^/]+\/[^/]+\/pull-requests\/\d+/;
   const MERGE_BUTTON_TEXT = /^merge( pull request)?$/i;
   const ARM_WINDOW_MS = 2 * 60 * 1000;
+  const MERGE_POLL_MS = 1000;
+  const NAVIGATION_POLL_MS = 1000;
   const STATE_BADGE_SELECTOR =
     '[data-testid*="pullrequest-state"], [data-testid*="pull-request-state"]';
   const MERGED_MESSAGE_SELECTOR = '[data-qa="pr-merged-message"]';
 
-  let currentPRKey = getPRKey();
-  let armedUntil = 0;
-  let isCheckScheduled = false;
+  let mergeWatch = null;
+  let navigationWatch = null;
 
   function getPRKey() {
     return location.pathname.match(PR_KEY_PATTERN)?.[0] ?? null;
-  }
-
-  function isArmed() {
-    return currentPRKey !== null && Date.now() < armedUntil;
   }
 
   function hasMergedLeafLabel() {
@@ -43,56 +40,54 @@
     return Boolean(document.querySelector(MERGED_MESSAGE_SELECTOR)) || hasMergedLeafLabel();
   }
 
-  function handlePRChange() {
+  function stopWatchingForMerge() {
+    clearInterval(mergeWatch);
+    mergeWatch = null;
+  }
+
+  function stopWatchingNavigation() {
+    clearInterval(navigationWatch);
+    navigationWatch = null;
+  }
+
+  function hideReplayButtonWhenLeaving(prKey) {
+    stopWatchingNavigation();
+
+    navigationWatch = setInterval(() => {
+      if (getPRKey() !== prKey) {
+        stopWatchingNavigation();
+        hideReplayButton();
+      }
+    }, NAVIGATION_POLL_MS);
+  }
+
+  function watchForMerge(prKey) {
+    stopWatchingForMerge();
+    const armedUntil = Date.now() + ARM_WINDOW_MS;
+
+    mergeWatch = setInterval(() => {
+      if (getPRKey() !== prKey || Date.now() >= armedUntil) {
+        stopWatchingForMerge();
+        return;
+      }
+
+      if (isPRMerged()) {
+        stopWatchingForMerge();
+        triggerConfetti();
+        showReplayButton();
+        hideReplayButtonWhenLeaving(prKey);
+      }
+    }, MERGE_POLL_MS);
+  }
+
+  function handleClick(event) {
     const prKey = getPRKey();
-    if (prKey === currentPRKey) {
-      return;
-    }
+    const button = event.target.closest?.("button");
 
-    currentPRKey = prKey;
-    armedUntil = 0;
-    hideReplayButton();
-  }
-
-  function handleMergeClick(event) {
-    const button = event.target.closest("button");
-    if (!button || !getPRKey()) {
-      return;
-    }
-
-    if (MERGE_BUTTON_TEXT.test(button.textContent.trim())) {
-      currentPRKey = getPRKey();
-      armedUntil = Date.now() + ARM_WINDOW_MS;
+    if (prKey && button && MERGE_BUTTON_TEXT.test(button.textContent.trim())) {
+      watchForMerge(prKey);
     }
   }
 
-  function checkForMerge() {
-    isCheckScheduled = false;
-    handlePRChange();
-
-    if (isArmed() && isPRMerged()) {
-      armedUntil = 0;
-      triggerConfetti();
-      showReplayButton();
-    }
-  }
-
-  function handleMutations() {
-    if (isCheckScheduled) {
-      return;
-    }
-
-    isCheckScheduled = true;
-    requestAnimationFrame(checkForMerge);
-  }
-
-  document.addEventListener("click", handleMergeClick, true);
-
-  new MutationObserver(handleMutations).observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ["data-testid", "class"],
-  });
+  document.addEventListener("click", handleClick, true);
 })();
