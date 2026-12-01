@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Bitbucket Confetti",
-  "version": "1.0.0",
-  "description": "Your PRs are boring. Let's fix that with confetti.",
+  "name": "Atlassian Confetti",
+  "version": "1.1.0",
+  "description": "Your PRs and tickets are boring. Let's fix that with confetti.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://bitbucket.org/*"
+    "https://bitbucket.org/*",
+    "https://*.atlassian.net/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -19,9 +20,14 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://bitbucket.org/*/pull-requests/*"],
-      "js": ["lib/canvas-confetti.js", "content.js"],
+      "matches": ["https://bitbucket.org/*"],
+      "js": ["lib/canvas-confetti.js", "shared/confetti-core.js", "sites/bitbucket.js"],
       "run_at": "document_end"
+    },
+    {
+      "matches": ["https://*.atlassian.net/*"],
+      "js": ["lib/canvas-confetti.js", "shared/confetti-core.js", "sites/jira.js"],
+      "run_at": "document_idle"
     }
   ],
   "icons": {
