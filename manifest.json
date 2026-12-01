@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Atlassian Confetti",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Your PRs and tickets are boring. Let's fix that with confetti.",
   "permissions": [
     "storage"
